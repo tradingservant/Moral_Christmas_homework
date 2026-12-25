@@ -14,7 +14,7 @@
     <p class="school-name">Sha Tin Wai Dr. Catherine F. Woo Memorial School</p>
     <p class="school-year">2026-2027</p>
     <h1>P6 Revision Worksheet</h1>
-    <p class="lede">Read each page, type or tap your answers, then press <strong>Check answers</strong>. The answer key stays hidden until you check.</p>
+    <p class="lede">Read each page, type or tap your answers, then press that page's check button. The answer key stays hidden until you check that page.</p>
   </header>
 
   <nav class="page-nav" aria-label="Worksheet pages">
@@ -23,14 +23,6 @@
     <a href="#page-3">P.3</a>
     <a href="#page-4">P.4</a>
   </nav>
-
-  <div class="action-bar" role="region" aria-label="Answer actions">
-    <p class="score js-score" hidden></p>
-    <div class="action-buttons">
-      <button type="button" class="btn btn-primary js-check">Check answers</button>
-      <button type="button" class="btn btn-secondary js-try">Try again</button>
-    </div>
-  </div>
 
   <main id="worksheet">
     <!-- Page 1 -->
@@ -151,6 +143,11 @@
           </div>
         </li>
       </ol>
+
+      <div class="page-actions">
+        <p class="score" id="score-1" hidden></p>
+        <button type="button" class="btn btn-primary js-check-page" data-page="1">Check answer 1</button>
+      </div>
     </section>
 
     <!-- Page 2 -->
@@ -239,6 +236,11 @@
         </p>
         <p class="feedback" id="fb-13" hidden></p>
         <p class="feedback" id="fb-14" hidden></p>
+      </div>
+
+      <div class="page-actions">
+        <p class="score" id="score-2" hidden></p>
+        <button type="button" class="btn btn-primary js-check-page" data-page="2">Check answer 2</button>
       </div>
     </section>
 
@@ -329,6 +331,11 @@
         <p><span class="speaker">Billy</span> You know a lot about her! You must admire her a lot.</p>
         <p><span class="speaker">Molly</span> Yes, I do.</p>
       </div>
+
+      <div class="page-actions">
+        <p class="score" id="score-3" hidden></p>
+        <button type="button" class="btn btn-primary js-check-page" data-page="3">Check answer 3</button>
+      </div>
     </section>
 
     <!-- Page 4 -->
@@ -376,15 +383,16 @@
           <p class="feedback" id="fb-29" hidden></p>
         </div>
       </div>
+
+      <div class="page-actions">
+        <p class="score" id="score-4" hidden></p>
+        <button type="button" class="btn btn-primary js-check-page" data-page="4">Check answer 4</button>
+      </div>
     </section>
   </main>
 
-  <div class="action-bar action-bar-end" role="region" aria-label="Answer actions at the end of the worksheet">
-    <p class="score js-score" hidden></p>
-    <div class="action-buttons">
-      <button type="button" class="btn btn-primary js-check">Check answers</button>
-      <button type="button" class="btn btn-secondary js-try">Try again</button>
-    </div>
+  <div class="action-bar action-bar-end" role="region" aria-label="Reset answers">
+    <button type="button" class="btn btn-secondary js-try">Try again</button>
   </div>
 
   <script src="js/app.js"></script>

@@ -36,6 +36,13 @@
     "12": "A"
   };
 
+  var PAGE_ITEMS = {
+    "1": ["1", "2", "3", "4", "5", "6", "7", "8"],
+    "2": ["9", "10", "11", "12", "13", "14"],
+    "3": ["15", "16", "17", "18", "19", "20", "21", "22", "23", "24"],
+    "4": ["25", "26", "27", "28", "29"]
+  };
+
   var selectedMcq = {
     "9": "",
     "10": "",
@@ -43,7 +50,12 @@
     "12": ""
   };
 
-  var checked = false;
+  var checkedPages = {
+    "1": false,
+    "2": false,
+    "3": false,
+    "4": false
+  };
 
   function normalize(value) {
     return String(value || "")
@@ -64,21 +76,25 @@
     el.className = "feedback is-" + kind;
   }
 
-  function clearFeedback() {
-    document.querySelectorAll(".feedback").forEach(function (el) {
-      el.hidden = true;
-      el.textContent = "";
-      el.className = "feedback";
-    });
+  function clearItemFeedback(id) {
+    var el = feedbackEl(id);
+    if (!el) return;
+    el.hidden = true;
+    el.textContent = "";
+    el.className = "feedback";
   }
 
-  function clearMarks() {
-    document.querySelectorAll("input[type='text']").forEach(function (input) {
+  function clearItemMarks(id) {
+    var input = document.getElementById("ans-" + id);
+    if (input) {
       input.classList.remove("is-correct", "is-wrong", "is-provisional");
-    });
-    document.querySelectorAll(".choice").forEach(function (btn) {
-      btn.classList.remove("is-correct", "is-wrong");
-    });
+    }
+    var fieldset = document.querySelector('.mcq[data-question="' + id + '"]');
+    if (fieldset) {
+      fieldset.querySelectorAll(".choice").forEach(function (btn) {
+        btn.classList.remove("is-correct", "is-wrong");
+      });
+    }
   }
 
   function selectChoice(question, value) {
@@ -152,17 +168,21 @@
     return { confirmed: true, matched: matched };
   }
 
-  function checkAnswers() {
-    checked = true;
-    clearMarks();
-    clearFeedback();
+  function checkPage(page) {
+    var items = PAGE_ITEMS[page];
+    if (!items) return;
+
+    checkedPages[page] = true;
 
     var confirmedTotal = 0;
     var confirmedRight = 0;
     var provisionalMatched = 0;
 
-    Object.keys(TEXT_KEY).forEach(function (id) {
-      var result = checkTextItem(id);
+    items.forEach(function (id) {
+      clearItemMarks(id);
+      clearItemFeedback(id);
+
+      var result = MCQ_KEY[id] ? checkMcqItem(id) : checkTextItem(id);
       if (result.confirmed) {
         confirmedTotal += 1;
         if (result.matched) confirmedRight += 1;
@@ -171,45 +191,55 @@
       }
     });
 
-    Object.keys(MCQ_KEY).forEach(function (id) {
-      var result = checkMcqItem(id);
-      confirmedTotal += 1;
-      if (result.matched) confirmedRight += 1;
-    });
+    var score = document.getElementById("score-" + page);
+    if (!score) return;
 
-    var summary =
-      "Checked: " +
-      confirmedRight +
-      " / " +
-      confirmedTotal +
-      " confirmed items. Questions 6 and 7 are provisional / 暫定 (" +
-      provisionalMatched +
-      " / 2 match the teacher sample).";
-
-    document.querySelectorAll(".js-score").forEach(function (score) {
-      score.hidden = false;
-      score.textContent = summary;
-    });
+    score.hidden = false;
+    if (page === "1") {
+      score.textContent =
+        "Checked page 1: " +
+        confirmedRight +
+        " / " +
+        confirmedTotal +
+        " confirmed items. Questions 6 and 7 are provisional / 暫定 (" +
+        provisionalMatched +
+        " / 2 match the teacher sample).";
+    } else {
+      score.textContent =
+        "Checked page " + page + ": " + confirmedRight + " / " + confirmedTotal + ".";
+    }
   }
 
   function tryAgain() {
-    checked = false;
+    Object.keys(checkedPages).forEach(function (page) {
+      checkedPages[page] = false;
+    });
+
     document.querySelectorAll("input[type='text']").forEach(function (input) {
       input.value = "";
+      input.classList.remove("is-correct", "is-wrong", "is-provisional");
     });
+
     Object.keys(selectedMcq).forEach(function (id) {
       selectedMcq[id] = "";
     });
+
     document.querySelectorAll(".choice").forEach(function (btn) {
       btn.classList.remove("is-selected", "is-correct", "is-wrong");
       btn.setAttribute("aria-checked", "false");
     });
-    clearMarks();
-    clearFeedback();
-    document.querySelectorAll(".js-score").forEach(function (score) {
+
+    document.querySelectorAll(".feedback").forEach(function (el) {
+      el.hidden = true;
+      el.textContent = "";
+      el.className = "feedback";
+    });
+
+    document.querySelectorAll(".score").forEach(function (score) {
       score.hidden = true;
       score.textContent = "";
     });
+
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -218,14 +248,17 @@
     fieldset.querySelectorAll(".choice").forEach(function (btn) {
       btn.addEventListener("click", function () {
         selectChoice(question, btn.getAttribute("data-value"));
-        if (checked) checkAnswers();
+        if (checkedPages["2"]) checkPage("2");
       });
     });
   });
 
-  document.querySelectorAll(".js-check").forEach(function (btn) {
-    btn.addEventListener("click", checkAnswers);
+  document.querySelectorAll(".js-check-page").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      checkPage(btn.getAttribute("data-page"));
+    });
   });
+
   document.querySelectorAll(".js-try").forEach(function (btn) {
     btn.addEventListener("click", tryAgain);
   });
